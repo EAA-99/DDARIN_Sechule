@@ -3964,6 +3964,8 @@ function fillEventContent(el, title) {
 function renderGrid() {
   const events = loadEvents();
   monthTitle.textContent = `${currentMonth + 1}월`;
+  // 탁상 달력 디자인에서 제목 밑에 영어로 "DECEMBER 2026"
+  monthTitle.dataset.en = `${new Date(YEAR, currentMonth, 1).toLocaleString("en-US", { month: "long" }).toUpperCase()} ${YEAR}`;
   const now = new Date();
   document.getElementById("calendarPostDate").textContent =
     `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
@@ -4715,31 +4717,35 @@ yearSeg.addEventListener("click", (e) => {
 
 prevBtn.addEventListener("click", () => {
   if (currentMonth > 0 || YEAR > MIN_YEAR) {
-    if (currentMonth > 0) currentMonth--;
-    else {
-      YEAR--;
-      currentMonth = 11;
-    }
-    renderGrid();
-    if (viewMode === "card") {
-      resetCardWeekToMonth();
-      renderCardView();
-    }
+    flipDeskPage(-1, () => {
+      if (currentMonth > 0) currentMonth--;
+      else {
+        YEAR--;
+        currentMonth = 11;
+      }
+      renderGrid();
+      if (viewMode === "card") {
+        resetCardWeekToMonth();
+        renderCardView();
+      }
+    });
   }
 });
 
 nextBtn.addEventListener("click", () => {
   if (currentMonth < 11 || YEAR < MAX_YEAR) {
-    if (currentMonth < 11) currentMonth++;
-    else {
-      YEAR++;
-      currentMonth = 0;
-    }
-    renderGrid();
-    if (viewMode === "card") {
-      resetCardWeekToMonth();
-      renderCardView();
-    }
+    flipDeskPage(1, () => {
+      if (currentMonth < 11) currentMonth++;
+      else {
+        YEAR++;
+        currentMonth = 0;
+      }
+      renderGrid();
+      if (viewMode === "card") {
+        resetCardWeekToMonth();
+        renderCardView();
+      }
+    });
   }
 });
 
@@ -4922,7 +4928,8 @@ const mnMobileQuery = window.matchMedia("(max-width: 700px)");
 let calDesign = "classic";
 try {
   localStorage.removeItem("calendar-month-design");
-  if (localStorage.getItem(CAL_DESIGN_KEY) === "new") calDesign = "new";
+  const savedDesign = localStorage.getItem(CAL_DESIGN_KEY);
+  if (savedDesign === "new" || savedDesign === "d1") calDesign = savedDesign;
 } catch {}
 
 const MN_KINDS = [
@@ -4972,6 +4979,8 @@ function fitMonthNew() {
 function syncMonthDesign() {
   const isNew = calDesign === "new" && viewMode === "list";
   document.documentElement.classList.toggle("cal-new", calDesign === "new");
+  document.documentElement.classList.toggle("cal-d1", calDesign === "d1");
+  if (calDesign === "d1") setupDeskCalendar();
   calDesignToggle.querySelectorAll("[data-design]").forEach((b) => b.classList.toggle("on", b.dataset.design === calDesign));
   grid.classList.toggle("hidden", viewMode === "card" || isNew);
   monthNewView.classList.toggle("hidden", !isNew);
@@ -4988,6 +4997,48 @@ calDesignToggle.addEventListener("click", (e) => {
   } catch {}
   syncMonthDesign();
 });
+
+// 디자인 3 · 탁상 달력: 기본 달력에 링 제본 · 받침 보드 · 명조 글꼴을 입힘 (모양은 style.css의 :root.cal-d1)
+function setupDeskCalendar() {
+  if (!document.getElementById("deskCalendarFont")) {
+    const link = document.createElement("link");
+    link.id = "deskCalendarFont";
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Cormorant+Garamond:wght@600;700&display=swap";
+    document.head.appendChild(link);
+  }
+  const app = grid.closest(".app");
+  if (!app.querySelector(".d1-rings")) {
+    app.insertAdjacentHTML("afterbegin", '<div class="d1-board" aria-hidden="true"></div><div class="d1-rings" aria-hidden="true"></div>');
+  }
+}
+
+// 탁상 달력에서 달을 옮기면 종이를 넘김: 다음 달은 지금 장이 위로 넘어가고, 이전 달은 앞 장이 위에서 내려옴
+function deskPageCopy(app) {
+  const rect = app.getBoundingClientRect();
+  const copy = app.cloneNode(true);
+  copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+  copy.classList.add("d1-flip-page");
+  copy.setAttribute("aria-hidden", "true");
+  copy.style.cssText = `position:absolute;left:${rect.left + scrollX}px;top:${rect.top + scrollY}px;width:${rect.width}px;height:${rect.height}px;margin:0`;
+  return copy;
+}
+
+function flipDeskPage(dir, change) {
+  const app = grid.closest(".app");
+  if (calDesign !== "d1" || !app.offsetParent || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    change();
+    return;
+  }
+  document.querySelectorAll(".d1-flip-page").forEach((el) => el.remove());
+  const before = deskPageCopy(app);
+  change();
+  const pages = dir > 0 ? [before] : [before, deskPageCopy(app)];
+  const moving = pages[pages.length - 1];
+  document.body.append(...pages);
+  moving.classList.add(dir > 0 ? "d1-flip-up" : "d1-flip-down");
+  moving.addEventListener("animationend", () => pages.forEach((el) => el.remove()), { once: true });
+}
 
 function renderMonthNew() {
   const events = loadEvents();

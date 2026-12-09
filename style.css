@@ -8086,3 +8086,301 @@ body.youtube-view-open {
 body.ttarin-bar-open {
   padding-bottom: calc(var(--ttarin-bar-h, 64px) + var(--ttarin-bar-bottom, env(safe-area-inset-bottom, 0px)));
 }
+
+/* ===== 디자인 3 · 탁상 달력 (html에 cal-d1, app.js의 setupDeskCalendar) =====
+   종이 달력이라 다크모드에서도 같은 모양 */
+:root.cal-d1 {
+  --d1-paper: #fffaf3;
+  --d1-ink: #3f2e24;
+  --d1-muted: #9a8270;
+  --d1-line: #eadccb;
+  --d1-acc: #c8734f;
+  --d1-acc-soft: #f6dcc9;
+  --d1-sun: #c8634f;
+  --d1-sat: #6f86ad;
+  --d1-today: #fdf2e6;
+  --d1-serif: "Gowun Batang", serif;
+  --d1-en: "Cormorant Garamond", serif;
+  --d1-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --d1-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M21 4c9 .5 15 7 14.5 16S27 36 19 35.5 4.5 28 5 19 13 3.6 23.5 5.2' fill='none' stroke='%23c8734f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+:root.cal-d1 .cal-design-toggle::before {
+  transform: translateX(56px);
+}
+
+/* 책상(린넨) 바탕은 라이트모드 일정표 화면일 때만 (다크모드는 어두운 바탕 위에 종이 달력) */
+:root.cal-d1:not([data-theme="dark"]) body:has(.calendar-post-column:not(.hidden)) {
+  background: #efe4d6 repeating-linear-gradient(45deg, rgba(150, 110, 70, 0.04) 0 2px, transparent 2px 6px);
+}
+
+/* 종이 한 장 + 아래 겹친 종이들 */
+:root.cal-d1 .app,
+:root.cal-d1 .app:has(.wk-view:not(.hidden)) {
+  margin-top: 30px;
+  border: none;
+  border-radius: 6px;
+  overflow: visible;
+  background: var(--d1-grain), var(--d1-paper);
+  box-shadow: 0 6px 0 -2px #f8efe3, 0 7px 0 -2px #e3d2bd, 0 12px 0 -4px #f4e9db, 0 13px 0 -4px #dcc8b0, 0 22px 34px rgba(90, 60, 30, 0.18);
+}
+
+/* 받침 보드 + 링 제본 */
+.d1-board,
+.d1-rings {
+  display: none;
+}
+
+:root.cal-d1 .d1-board {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: -30px;
+  left: -10px;
+  right: -10px;
+  height: 60px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #7a5843, #5f4232);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+:root.cal-d1 .d1-rings {
+  display: block;
+  position: absolute;
+  z-index: 21;
+  top: -22px;
+  left: 40px;
+  right: 40px;
+  height: 34px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='34'%3E%3Cellipse cx='22' cy='26' rx='4.5' ry='3.5' fill='%23d9c7b1'/%3E%3Cpath d='M18.5 26V8a3.5 3.5 0 0 1 7 0v18' fill='none' stroke='%236b5a4e' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19.6 24V9' stroke='%23a8968a' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center / 44px 34px;
+}
+
+/* 제목 · 연도 · 주간/월간 */
+:root.cal-d1 .calendar-header {
+  background: var(--d1-paper);
+}
+
+:root.cal-d1 .calendar-header.card-mode {
+  background: transparent;
+}
+
+:root.cal-d1 .toolbar {
+  padding-top: 18px;
+  align-items: center;
+}
+
+:root.cal-d1 .toolbar h1 {
+  font-family: var(--d1-serif);
+  font-size: 2.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .toolbar h1::after {
+  content: attr(data-en);
+  display: block;
+  margin-top: 4px;
+  font: 700 0.95rem/1 var(--d1-en);
+  letter-spacing: 5px;
+  color: var(--d1-muted);
+  text-align: center;
+}
+
+:root.cal-d1 .nav-btn {
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .year-seg {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--d1-line);
+}
+
+:root.cal-d1 .year-seg button {
+  color: var(--d1-muted);
+}
+
+:root.cal-d1 .year-seg button.active,
+:root.cal-d1 .view-mode-btn.active {
+  background: var(--d1-ink);
+  color: #fff8ef;
+}
+
+/* 요일: 한글 + 작은 영어, 아래 굵은 선 */
+:root.cal-d1 .weekday-row {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--d1-ink);
+  font-size: 0.85rem;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .weekday-row .sun {
+  color: var(--d1-sun);
+}
+
+:root.cal-d1 .weekday-row .sat {
+  color: var(--d1-sat);
+}
+
+:root.cal-d1 .weekday-row span::after {
+  display: block;
+  margin-top: 2px;
+  font: 700 0.72rem/1 var(--d1-en);
+  letter-spacing: 2.5px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1 .weekday-row span:nth-child(1)::after { content: "SUN"; }
+:root.cal-d1 .weekday-row span:nth-child(2)::after { content: "MON"; }
+:root.cal-d1 .weekday-row span:nth-child(3)::after { content: "TUE"; }
+:root.cal-d1 .weekday-row span:nth-child(4)::after { content: "WED"; }
+:root.cal-d1 .weekday-row span:nth-child(5)::after { content: "THU"; }
+:root.cal-d1 .weekday-row span:nth-child(6)::after { content: "FRI"; }
+:root.cal-d1 .weekday-row span:nth-child(7)::after { content: "SAT"; }
+
+/* 날짜 칸: 플래너처럼 얇은 줄로 나눔 */
+:root.cal-d1 .grid {
+  gap: 0;
+  border: none;
+  background: transparent;
+}
+
+:root.cal-d1 .day-cell {
+  padding: 10px;
+  border: none;
+  border-right: 1px solid var(--d1-line);
+  border-bottom: 1px solid var(--d1-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root.cal-d1 .day-cell:nth-child(7n) {
+  border-right: none;
+}
+
+:root.cal-d1 .day-cell:nth-child(7n),
+:root.cal-d1 .day-cell:nth-child(7n+1) {
+  background: rgba(200, 115, 79, 0.035);
+}
+
+:root.cal-d1 .day-cell.empty {
+  background: transparent;
+}
+
+:root.cal-d1 .day-cell .day-num {
+  font-family: var(--d1-serif);
+  font-size: 1.15rem;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .day-cell:nth-child(7n) .day-num { color: var(--d1-sat); }
+:root.cal-d1 .day-cell:nth-child(7n+1) .day-num { color: var(--d1-sun); }
+
+/* 오늘: 칸은 살구빛, 날짜엔 손으로 그린 동그라미 */
+:root.cal-d1 .day-cell.today {
+  border: none;
+  border-right: 1px solid var(--d1-line);
+  border-bottom: 1px solid var(--d1-line);
+  background: var(--d1-today);
+}
+
+:root.cal-d1 .day-cell.today .day-num,
+:root.cal-d1 .day-cell.today:nth-child(7n) .day-num,
+:root.cal-d1 .day-cell.today:nth-child(7n+1) .day-num {
+  width: 36px;
+  height: 36px;
+  margin: -5px 0 -5px -7px;
+  border-radius: 0;
+  background: var(--d1-circle) center / contain no-repeat;
+  color: var(--d1-acc);
+}
+
+/* 일정: 종이에 어울리는 차분한 색 + 왼쪽 인덱스 선 */
+:root.cal-d1 .event-single {
+  border-radius: 4px;
+  box-shadow: inset 3px 0 0 currentColor;
+}
+
+:root.cal-d1 .event-single.color-blue { background: #dfe8f1; color: #3d5f86; }
+:root.cal-d1 .event-single.color-gray { background: #ece6df; color: #6b5d52; }
+:root.cal-d1 .event-single.color-pink { background: #f6dde3; color: #a24766; }
+:root.cal-d1 .event-single.color-green { background: #e1eedc; color: #4a7a45; }
+:root.cal-d1 .event-single.color-purple { background: #e9e1f3; color: #6a5394; }
+:root.cal-d1 .event-single.color-orange { background: #f9e3cf; color: #a85f22; }
+:root.cal-d1 .event-single.color-hiatus { background: #f3dad6; color: #9a4a44; }
+:root.cal-d1 .event-single.color-collab { background: #e4dff0; color: #5b4d8a; }
+:root.cal-d1 .event-single.color-yellow { background: #f8f0d2; color: #86692a; }
+
+/* 주간도 같은 종이 */
+:root.cal-d1 .wk-view {
+  --wk-bg: transparent;
+  --wk-card: var(--d1-paper);
+  --wk-text: var(--d1-ink);
+  --wk-muted: var(--d1-muted);
+  --wk-line: var(--d1-line);
+  --wk-accent: var(--d1-acc);
+  --wk-soft: var(--d1-acc-soft);
+  --wk-shadow: none;
+}
+
+:root.cal-d1 .wk-nav b {
+  font-family: var(--d1-serif);
+  letter-spacing: -0.5px;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .wk-sum {
+  border-top: 2px solid var(--d1-ink);
+  border-bottom: 1px solid var(--d1-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 달 넘기기: 종이 한 장이 링(위쪽)을 축으로 넘어감 */
+.d1-flip-page {
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+
+:root.cal-d1 .d1-flip-page .d1-rings,
+:root.cal-d1 .d1-flip-page .d1-board {
+  display: none;
+}
+
+.d1-flip-up {
+  animation: d1FlipUp 0.8s ease-in-out forwards;
+}
+
+.d1-flip-down {
+  animation: d1FlipDown 0.8s ease-in-out forwards;
+}
+
+@keyframes d1FlipUp {
+  from { transform: perspective(4000px) rotateX(0deg); filter: brightness(1); }
+  to { transform: perspective(4000px) rotateX(180deg); filter: brightness(0.7); }
+}
+
+@keyframes d1FlipDown {
+  from { transform: perspective(4000px) rotateX(180deg); filter: brightness(0.7); }
+  to { transform: perspective(4000px) rotateX(0deg); filter: brightness(1); }
+}
+
+@media (max-width: 700px) {
+  :root.cal-d1 .toolbar h1 {
+    font-size: 1.8rem;
+  }
+
+  :root.cal-d1 .day-cell {
+    padding: 6px;
+  }
+
+  :root.cal-d1 .d1-rings {
+    left: 20px;
+    right: 20px;
+  }
+}
