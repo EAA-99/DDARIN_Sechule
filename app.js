@@ -4717,35 +4717,31 @@ yearSeg.addEventListener("click", (e) => {
 
 prevBtn.addEventListener("click", () => {
   if (currentMonth > 0 || YEAR > MIN_YEAR) {
-    flipDeskPage(-1, () => {
-      if (currentMonth > 0) currentMonth--;
-      else {
-        YEAR--;
-        currentMonth = 11;
-      }
-      renderGrid();
-      if (viewMode === "card") {
-        resetCardWeekToMonth();
-        renderCardView();
-      }
-    });
+    if (currentMonth > 0) currentMonth--;
+    else {
+      YEAR--;
+      currentMonth = 11;
+    }
+    renderGrid();
+    if (viewMode === "card") {
+      resetCardWeekToMonth();
+      renderCardView();
+    }
   }
 });
 
 nextBtn.addEventListener("click", () => {
   if (currentMonth < 11 || YEAR < MAX_YEAR) {
-    flipDeskPage(1, () => {
-      if (currentMonth < 11) currentMonth++;
-      else {
-        YEAR++;
-        currentMonth = 0;
-      }
-      renderGrid();
-      if (viewMode === "card") {
-        resetCardWeekToMonth();
-        renderCardView();
-      }
-    });
+    if (currentMonth < 11) currentMonth++;
+    else {
+      YEAR++;
+      currentMonth = 0;
+    }
+    renderGrid();
+    if (viewMode === "card") {
+      resetCardWeekToMonth();
+      renderCardView();
+    }
   }
 });
 
@@ -5011,33 +5007,6 @@ function setupDeskCalendar() {
   if (!app.querySelector(".d1-rings")) {
     app.insertAdjacentHTML("afterbegin", '<div class="d1-board" aria-hidden="true"></div><div class="d1-rings" aria-hidden="true"></div>');
   }
-}
-
-// 탁상 달력에서 달을 옮기면 종이를 넘김: 다음 달은 지금 장이 위로 넘어가고, 이전 달은 앞 장이 위에서 내려옴
-function deskPageCopy(app) {
-  const rect = app.getBoundingClientRect();
-  const copy = app.cloneNode(true);
-  copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-  copy.classList.add("d1-flip-page");
-  copy.setAttribute("aria-hidden", "true");
-  copy.style.cssText = `position:absolute;left:${rect.left + scrollX}px;top:${rect.top + scrollY}px;width:${rect.width}px;height:${rect.height}px;margin:0`;
-  return copy;
-}
-
-function flipDeskPage(dir, change) {
-  const app = grid.closest(".app");
-  if (calDesign !== "d1" || !app.offsetParent || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    change();
-    return;
-  }
-  document.querySelectorAll(".d1-flip-page").forEach((el) => el.remove());
-  const before = deskPageCopy(app);
-  change();
-  const pages = dir > 0 ? [before] : [before, deskPageCopy(app)];
-  const moving = pages[pages.length - 1];
-  document.body.append(...pages);
-  moving.classList.add(dir > 0 ? "d1-flip-up" : "d1-flip-down");
-  moving.addEventListener("animationend", () => pages.forEach((el) => el.remove()), { once: true });
 }
 
 function renderMonthNew() {

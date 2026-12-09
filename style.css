@@ -8339,35 +8339,94 @@ body.ttarin-bar-open {
   box-shadow: none;
 }
 
-/* 달 넘기기: 종이 한 장이 링(위쪽)을 축으로 넘어감 */
-.d1-flip-page {
-  z-index: 30;
-  pointer-events: none;
-  transform-origin: 50% 0;
-  backface-visibility: hidden;
+/* 일정 세부 창: 링 달린 메모지 */
+:root.cal-d1 #modalBackdrop .modal {
+  position: relative;
+  padding-top: 44px;
+  border: none;
+  border-radius: 6px;
+  background: var(--d1-grain), var(--d1-paper);
+  color: var(--d1-ink);
+  box-shadow: 0 6px 0 -2px #f8efe3, 0 7px 0 -2px #e3d2bd, 0 22px 40px rgba(60, 35, 20, 0.3);
 }
 
-:root.cal-d1 .d1-flip-page .d1-rings,
-:root.cal-d1 .d1-flip-page .d1-board {
-  display: none;
+:root.cal-d1 #modalBackdrop .modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  border-radius: 6px 6px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='26'%3E%3Cellipse cx='22' cy='19' rx='4' ry='3' fill='%23d9c7b1'/%3E%3Cpath d='M18.8 19V5a3.2 3.2 0 0 1 6.4 0v14' fill='none' stroke='%23e9dccb' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center / 44px 26px, linear-gradient(180deg, #7a5843, #5f4232);
 }
 
-.d1-flip-up {
-  animation: d1FlipUp 0.8s ease-in-out forwards;
+:root.cal-d1 #modalDate {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--d1-ink);
+  font-family: var(--d1-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--d1-ink);
 }
 
-.d1-flip-down {
-  animation: d1FlipDown 0.8s ease-in-out forwards;
+:root.cal-d1 .modal-close-x {
+  color: var(--d1-muted);
 }
 
-@keyframes d1FlipUp {
-  from { transform: perspective(4000px) rotateX(0deg); filter: brightness(1); }
-  to { transform: perspective(4000px) rotateX(180deg); filter: brightness(0.7); }
+:root.cal-d1 #modalBackdrop .event-card {
+  border-bottom: 1px dashed var(--d1-line);
 }
 
-@keyframes d1FlipDown {
-  from { transform: perspective(4000px) rotateX(180deg); filter: brightness(0.7); }
-  to { transform: perspective(4000px) rotateX(0deg); filter: brightness(1); }
+:root.cal-d1 #modalBackdrop .event-card:last-child {
+  border-bottom: none;
+}
+
+:root.cal-d1 #modalBackdrop .event-card-title {
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .event-card-badge.color-blue { background: #dfe8f1; color: #3d5f86; }
+:root.cal-d1 .event-card-badge.color-gray { background: #ece6df; color: #6b5d52; }
+:root.cal-d1 .event-card-badge.color-pink { background: #f6dde3; color: #a24766; }
+:root.cal-d1 .event-card-badge.color-green { background: #e1eedc; color: #4a7a45; }
+:root.cal-d1 .event-card-badge.color-purple { background: #e9e1f3; color: #6a5394; }
+:root.cal-d1 .event-card-badge.color-orange { background: #f9e3cf; color: #a85f22; }
+:root.cal-d1 .event-card-badge.color-hiatus { background: #f3dad6; color: #9a4a44; }
+:root.cal-d1 .event-card-badge.color-collab { background: #e4dff0; color: #5b4d8a; }
+:root.cal-d1 .event-card-badge.color-yellow { background: #f8f0d2; color: #86692a; }
+
+/* 공지사항 · 따카오톡: 종이 위에 붙인 메모 */
+:root.cal-d1 .modal-soop-notice,
+:root.cal-d1 .modal-cafe-notice {
+  border: 1px solid var(--d1-line);
+  border-left: 3px solid var(--d1-acc);
+  border-radius: 4px;
+  background: #fdf3e8;
+}
+
+:root.cal-d1 .modal-cafe-notice {
+  border-left-color: #6f9a6a;
+  background: #f3f5ec;
+}
+
+:root.cal-d1 .modal-soop-notice-header,
+:root.cal-d1 .modal-soop-notice-goto {
+  color: var(--d1-acc);
+}
+
+:root.cal-d1 .modal-cafe-notice-header,
+:root.cal-d1 .modal-cafe-notice-goto {
+  color: #4f7a4a;
+}
+
+:root.cal-d1 .modal-soop-notice-title,
+:root.cal-d1 .modal-cafe-notice-title {
+  color: var(--d1-ink);
+}
+
+:root.cal-d1 .modal-soop-notice-content {
+  color: #6b5a4e;
 }
 
 @media (max-width: 700px) {
