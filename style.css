@@ -8109,8 +8109,8 @@ body.ttarin-bar-open {
   transform: translateX(56px);
 }
 
-/* 책상(린넨) 바탕은 라이트모드 일정표 화면일 때만 (다크모드는 어두운 바탕 위에 종이 달력) */
-:root.cal-d1:not([data-theme="dark"]) body:has(.calendar-post-column:not(.hidden)) {
+/* 책상(린넨) 바탕은 라이트모드에서만 (다크모드는 어두운 바탕 위에 종이 달력) */
+:root.cal-d1:not([data-theme="dark"]) body {
   background: #efe4d6 repeating-linear-gradient(45deg, rgba(150, 110, 70, 0.04) 0 2px, transparent 2px 6px);
 }
 
@@ -8442,4 +8442,735 @@ body.ttarin-bar-open {
     left: 20px;
     right: 20px;
   }
+}
+
+/* ===== 디자인 3 · 노트 컨셉: 다른 화면도 종이 노트로 (라이트모드만, 다크모드는 원래 화면) ===== */
+
+:root.cal-d1 {
+  --d1-ring-strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='26'%3E%3Cellipse cx='22' cy='19' rx='4' ry='3' fill='%23d9c7b1'/%3E%3Cpath d='M18.8 19V5a3.2 3.2 0 0 1 6.4 0v14' fill='none' stroke='%23e9dccb' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center / 44px 26px, linear-gradient(180deg, #7a5843, #5f4232);
+  --d1-ring-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Ccircle cx='6' cy='17' r='3.2' fill='%23d9c7b1'/%3E%3Ccircle cx='24' cy='17' r='3.2' fill='%23d9c7b1'/%3E%3Cpath d='M6 17C6 9 24 9 24 17' fill='none' stroke='%236b5a4e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-y center top / 30px 34px;
+  --d1-ruled: repeating-linear-gradient(180deg, transparent 0 27px, rgba(120, 150, 180, 0.22) 27px 28px);
+  --d1-margin-line: linear-gradient(90deg, transparent 40px, rgba(210, 110, 100, 0.4) 40px 41px, transparent 41px);
+  --d1-tape: rgba(214, 190, 160, 0.8);
+  --d1-sheet-shadow: 0 6px 0 -2px #f8efe3, 0 7px 0 -2px #e3d2bd, 0 18px 30px rgba(90, 60, 30, 0.16);
+}
+
+/* 공통 틀: 크림 종이 */
+
+:root.cal-d1:not([data-theme="dark"]) .back-menu-view,
+:root.cal-d1:not([data-theme="dark"]) .cafe-photos-view,
+:root.cal-d1:not([data-theme="dark"]) .songbook-view-clone {
+  border-color: var(--d1-line) !important;
+  background: var(--d1-grain), var(--d1-paper) !important;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #backMenuView,
+:root.cal-d1:not([data-theme="dark"]) #youtubeView,
+:root.cal-d1:not([data-theme="dark"]) #songbookView,
+:root.cal-d1:not([data-theme="dark"]) #songbook2View {
+  border: none !important;
+  border-radius: 6px !important;
+  background: var(--d1-grain), var(--d1-paper) !important;
+  color: var(--d1-ink);
+  box-shadow: var(--d1-sheet-shadow);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .back-menu-top {
+  border-bottom: 2px solid var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .back-menu-name,
+:root.cal-d1:not([data-theme="dark"]) .cafe-photos-title {
+  font-family: var(--d1-serif);
+  color: var(--d1-ink);
+}
+
+/* 위 링 제본 (홈 · 유튜브 · 플레이리스트) */
+
+:root.cal-d1:not([data-theme="dark"]) #backMenuView,
+:root.cal-d1:not([data-theme="dark"]) #youtubeView,
+:root.cal-d1:not([data-theme="dark"]) #songbookView {
+  position: relative;
+  padding-top: 34px !important;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #backMenuView::before,
+:root.cal-d1:not([data-theme="dark"]) #youtubeView::before,
+:root.cal-d1:not([data-theme="dark"]) #songbookView::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  border-radius: 6px 6px 0 0;
+  background: var(--d1-ring-strip);
+}
+
+/* --- 홈: 오늘 페이지 + 붙인 사진 --- */
+
+:root.cal-d1:not([data-theme="dark"]) #backMenuView {
+  --home-muted: var(--d1-muted);
+  --home-line: var(--d1-line);
+  --home-accent: var(--d1-acc);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-poster {
+  justify-content: center;
+  padding: 18px 8px;
+  overflow: visible;
+  border-radius: 0;
+  border-bottom: 2px solid var(--d1-ink);
+  background: transparent;
+  color: var(--d1-ink);
+  box-shadow: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-poster::after {
+  display: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-poster::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: calc(8px + 19% - 32px);
+  width: 64px;
+  height: 20px;
+  background: var(--d1-tape);
+  transform: rotate(-5deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-poster-art {
+  top: 18px;
+  right: 8px;
+  bottom: auto;
+  left: auto;
+  box-sizing: border-box;
+  width: 38%;
+  height: auto;
+  max-height: calc(100% - 30px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border: 8px solid #fff;
+  border-bottom-width: 30px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow: 0 2px 4px rgba(60, 40, 20, 0.12), 0 14px 26px rgba(60, 40, 20, 0.2);
+  transform: rotate(3deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-poster > *:not(.home-poster-art):not(.home-theme-btn) {
+  max-width: 56%;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-kicker {
+  font-family: var(--d1-en);
+  letter-spacing: 4px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-big {
+  font-family: var(--d1-serif);
+  color: var(--d1-ink);
+  text-shadow: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-big small,
+:root.cal-d1:not([data-theme="dark"]) .home-big span {
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-on-air {
+  align-self: flex-start;
+  border: 2px solid var(--d1-acc);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--d1-acc);
+  box-shadow: none;
+  transform: rotate(-3deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-today-title {
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid var(--d1-line);
+  font-family: var(--d1-serif);
+  font-size: 1.5rem;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-today-with {
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-theme-btn {
+  background: rgba(63, 46, 36, 0.08);
+  color: var(--d1-ink);
+}
+
+/* 이번 주: 플래너 칸 + 손그림 동그라미 */
+
+:root.cal-d1:not([data-theme="dark"]) .home-card {
+  padding-left: 4px;
+  padding-right: 4px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-card-head b {
+  font-family: var(--d1-serif);
+  font-size: 1.1rem;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-card-head b::after {
+  content: " · THIS WEEK";
+  font: 700 0.7rem var(--d1-en);
+  letter-spacing: 3px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-week-strip {
+  border-top: 2px solid var(--d1-ink);
+  border-bottom: 1px solid var(--d1-line);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day {
+  border-radius: 0;
+  border-right: 1px solid var(--d1-line);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day:last-child {
+  border-right: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day b {
+  font-family: var(--d1-serif);
+  font-size: 1.15rem;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day.on,
+:root.cal-d1:not([data-theme="dark"]) .home-day.on span {
+  background: transparent;
+  color: var(--d1-acc);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day.on b {
+  padding: 6px 0;
+  background: var(--d1-circle) center / 34px 34px no-repeat;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-day:not(.on):hover {
+  background: rgba(200, 115, 79, 0.06);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-upcoming {
+  background: var(--d1-margin-line);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-ev {
+  border-top: none;
+  border-bottom: 1px solid rgba(120, 150, 180, 0.22);
+}
+
+/* 메뉴 → 목차 */
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu {
+  counter-reset: toc;
+  border-top: 2px solid var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu::before {
+  content: "INDEX";
+  grid-column: 1 / -1;
+  padding: 4px 4px 0;
+  font: 700 0.75rem var(--d1-en);
+  letter-spacing: 5px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu button {
+  counter-increment: toc;
+  border-radius: 0;
+  border-bottom: 1px dotted rgba(63, 46, 36, 0.35);
+  background: transparent !important;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu button::before {
+  content: counter(toc, decimal-leading-zero);
+  min-width: 30px;
+  font: 700 1.25rem var(--d1-serif);
+  color: var(--d1-acc);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu-icon {
+  display: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu-text b {
+  font-family: var(--d1-serif);
+  font-size: 1.1rem;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .home-menu-chev {
+  color: var(--d1-acc);
+}
+
+/* --- Playlist(라이브 클립 · 커버곡 · 플레이리스트): 줄 노트 + 책갈피 --- */
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-slide[data-source] {
+  border-radius: 4px;
+  background: var(--d1-margin-line), var(--d1-ruled), #fffdf7;
+  background-position: 0 0, 0 92px, 0 0;
+  box-shadow: 0 1px 2px rgba(90, 60, 30, 0.1), 0 8px 18px rgba(90, 60, 30, 0.12);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-slide[data-source]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 70px;
+  width: 20px;
+  height: 58px;
+  background: var(--d1-ribbon, #c8734f);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-slide[data-source="youtube"] {
+  --d1-ribbon: #a8504e;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-slide[data-source="playlist"] {
+  --d1-ribbon: #6f8a66;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster {
+  padding-left: 52px;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-kicker {
+  font-family: var(--d1-en);
+  letter-spacing: 4px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-title {
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--d1-ink);
+  font-family: var(--d1-serif);
+  letter-spacing: 0;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-meta {
+  font-family: var(--d1-en);
+  letter-spacing: 3px;
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-section-head {
+  border-bottom: 1px solid var(--d1-line);
+  color: var(--d1-acc);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-section-head span:last-child,
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-artist {
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-track,
+:root.cal-d1:not([data-theme="dark"]) .clip-source-chat-icon {
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .clip-source-poster-num {
+  min-width: 24px;
+  margin-left: -30px;
+  font-family: var(--d1-serif);
+  color: var(--d1-acc);
+  opacity: 1;
+}
+
+/* --- 노래책: 펼친 노트 (왼쪽 제목 페이지 · 가운데 링 · 오른쪽 줄 노트) --- */
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View {
+  --sb-bg: transparent;
+  --sb-card: #fffdf7;
+  --sb-text: var(--d1-ink);
+  --sb-muted: var(--d1-muted);
+  --sb-line: var(--d1-line);
+  --sb-lead: rgba(120, 90, 60, 0.3);
+  --sb-accent: var(--d1-acc);
+  --sb-genre-on: var(--d1-acc-soft);
+  --sb-panel: var(--d1-paper);
+  --sb-ini: #f1e6d8;
+  --sb-ini-text: var(--d1-ink);
+  --sb-card-shadow: none;
+  --sb-yang: #3d5f86;
+  --sb-han: #4a7a45;
+  --sb-il: #a24766;
+  --sb-hero: transparent;
+  --sb-hero-radius: 0;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-side {
+  background: #f6ecdf;
+  box-shadow: inset -16px 0 22px -16px rgba(90, 60, 30, 0.28);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-hero {
+  padding-top: 34px;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-kicker {
+  font-family: var(--d1-en);
+  letter-spacing: 4px;
+  color: var(--d1-muted);
+  opacity: 1;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-big {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--d1-ink);
+  font-family: var(--d1-serif);
+  font-size: 2.4rem;
+  letter-spacing: 0;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-meta {
+  color: var(--d1-muted);
+  opacity: 1;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song-search {
+  border: none !important;
+  border-bottom: 1.5px solid var(--d1-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--d1-ink) !important;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song-search::placeholder,
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song-search-icon {
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-fav-btn {
+  border: 1.5px solid var(--d1-ink);
+  background: transparent;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-genres {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab {
+  padding-left: 16px;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  background: #fffdf7;
+  box-shadow: inset 4px 0 0 var(--d1-tab, var(--d1-ink)), 0 1px 2px rgba(90, 60, 30, 0.08);
+  text-align: left;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab.active {
+  background: var(--d1-tab-soft, var(--d1-acc-soft));
+  transform: translateX(8px);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs [data-genre="양식"] {
+  --d1-tab: #3d5f86;
+  --d1-tab-soft: #dfe8f1;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs [data-genre="한식"] {
+  --d1-tab: #4a7a45;
+  --d1-tab-soft: #e1eedc;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs [data-genre="일식"] {
+  --d1-tab: #a24766;
+  --d1-tab-soft: #f6dde3;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab b {
+  font-family: var(--d1-serif);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab b::before {
+  display: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-main {
+  position: relative;
+  background: var(--d1-grain), var(--d1-paper);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-main::before {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  left: -15px;
+  top: 14px;
+  bottom: 14px;
+  width: 30px;
+  background: var(--d1-ring-v);
+  pointer-events: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-toolbar {
+  margin: 0 24px 0 30px;
+  border-bottom: 2px solid var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song2-table-wrap {
+  background: var(--d1-margin-line);
+  background-position: 6px 0;
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song2-table tbody tr {
+  border-bottom: 1px solid rgba(120, 150, 180, 0.22);
+}
+
+:root.cal-d1:not([data-theme="dark"]) #songbook2View .song-roulette-btn,
+:root.cal-d1:not([data-theme="dark"]) .song-roulette-spin-btn {
+  border-radius: 4px;
+  background: var(--d1-ink);
+  color: #fff8ef;
+  box-shadow: 0 4px 12px rgba(60, 35, 20, 0.25);
+}
+
+@media (max-width: 900px) {
+  :root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-main::before {
+    display: none;
+  }
+
+  :root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-genres {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  :root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab {
+    padding-left: 8px;
+    border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 3px 0 var(--d1-tab, var(--d1-ink)), 0 1px 2px rgba(90, 60, 30, 0.08);
+  }
+
+  :root.cal-d1:not([data-theme="dark"]) #songbook2View #genre2Tabs .genre-tab.active {
+    transform: translateY(-4px);
+  }
+
+  :root.cal-d1:not([data-theme="dark"]) #songbook2View .sb2-toolbar {
+    margin: 0 16px;
+  }
+}
+
+/* --- Photo: 종이 위 폴라로이드 --- */
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photos-tab {
+  border-color: var(--d1-line);
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photos-tab.active {
+  border-color: var(--d1-ink);
+  background: var(--d1-ink);
+  color: #fff8ef;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photos-sub {
+  margin: 0 20px;
+  padding: 14px 0 8px;
+  border-bottom: 2px solid var(--d1-ink);
+  color: var(--d1-muted);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photo-card {
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgba(90, 60, 30, 0.08), 0 6px 16px rgba(90, 60, 30, 0.1);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photo-tape {
+  background: rgba(214, 190, 160, 0.75);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .cafe-photo-card-title {
+  font-family: var(--d1-serif);
+  color: var(--d1-ink);
+}
+
+/* --- YouTube: 스크랩북 --- */
+
+:root.cal-d1:not([data-theme="dark"]) #youtubeView {
+  --yt-bg: transparent;
+  --yt-card: #fffdf7;
+  --yt-text: var(--d1-ink);
+  --yt-muted: var(--d1-muted);
+  --yt-line: var(--d1-line);
+  --yt-accent: var(--d1-ink);
+  --yt-shadow: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-hd {
+  margin: 0 20px;
+  padding-left: 0;
+  padding-right: 0;
+  border-bottom: 2px solid var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-ttl b {
+  font-family: var(--d1-serif);
+  font-size: 1.6rem;
+  letter-spacing: 0;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-ttl small {
+  font-family: var(--d1-en);
+  letter-spacing: 4px;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-seg {
+  align-self: flex-end;
+  gap: 4px;
+  margin-bottom: -2px;
+  padding: 0;
+  background: transparent;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-seg button {
+  border: 1px solid var(--d1-line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0 !important;
+  background: #efe3d3 !important;
+  color: var(--d1-muted) !important;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-seg button.active {
+  position: relative;
+  z-index: 1;
+  border-color: var(--d1-ink);
+  border-width: 2px 2px 0;
+  background: var(--d1-paper) !important;
+  color: var(--d1-ink) !important;
+  box-shadow: 0 2px 0 var(--d1-paper);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-hero {
+  position: relative;
+  overflow: visible;
+  box-sizing: border-box;
+  padding: 0;
+  border: 10px solid #fff;
+  border-bottom-width: 30px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(60, 40, 20, 0.12), 0 16px 30px rgba(60, 40, 20, 0.18);
+  transform: rotate(-1.2deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-hero::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -20px;
+  left: 50%;
+  width: 90px;
+  height: 22px;
+  margin-left: -45px;
+  background: var(--d1-tape);
+  transform: rotate(-3deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-hero-thumb {
+  border-radius: 0;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-list-hd {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--d1-ink);
+  font-family: var(--d1-serif);
+  font-size: 1.15rem;
+  color: var(--d1-ink);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-month {
+  background: transparent;
+  font-family: var(--d1-serif);
+  letter-spacing: 1px;
+  color: var(--d1-acc);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-vid {
+  border-radius: 0;
+  border-bottom: 1px solid rgba(120, 150, 180, 0.22);
+  background: transparent !important;
+  box-shadow: none;
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-vid-thumb {
+  border: 4px solid #fff;
+  border-radius: 0;
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.18);
+  transform: rotate(-1.5deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-vid:nth-child(even) .yt-vid-thumb {
+  transform: rotate(1.5deg);
+}
+
+:root.cal-d1:not([data-theme="dark"]) .yt-more {
+  border: 1.5px dashed var(--d1-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--d1-ink);
+}
+
+/* --- 일정 추가 · 수정 칸 (일정 창 안이라 다크모드에서도 종이): 줄 노트에 밑줄만 --- */
+
+:root.cal-d1 #eventForm {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 2px solid var(--d1-ink);
+}
+
+:root.cal-d1 #eventForm .event-field-label {
+  font-family: var(--d1-serif);
+  color: var(--d1-muted);
+}
+
+:root.cal-d1 #eventForm input[type="text"],
+:root.cal-d1 #eventForm .color-picker-btn {
+  border: none;
+  border-bottom: 1.5px solid var(--d1-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--d1-ink);
+  box-shadow: none;
+}
+
+:root.cal-d1 #eventForm input:focus {
+  outline: none;
+  border-bottom-color: var(--d1-acc);
+}
+
+:root.cal-d1 #eventForm .color-picker-list {
+  border: 1px solid var(--d1-line);
+  background: var(--d1-paper);
+}
+
+:root.cal-d1 #eventSubmitBtn,
+:root.cal-d1 #modalBackdrop .primary-btn,
+:root.cal-d1 .modal-manage-btn-primary {
+  border-radius: 4px;
+  background: var(--d1-ink);
+  color: #fff8ef;
 }
