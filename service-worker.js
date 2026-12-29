@@ -1,10 +1,10 @@
-const CACHE_NAME = "ddarin-calendar-v644";
+const CACHE_NAME = "ddarin-calendar-v645";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=644",
-  "./app.js?v=644",
-  "./games.js?v=644",
+  "./style.css?v=645",
+  "./app.js?v=645",
+  "./games.js?v=645",
   "./manifest.json",
   "./DDARIN_아바타.jpg",
   "./icons/icon-192.png",

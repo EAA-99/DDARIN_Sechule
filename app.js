@@ -3752,21 +3752,31 @@ songRouletteSpinBtn.addEventListener("click", () => {
   }, 3000);
 });
 
-async function apiPost(payload) {
+async function apiPost(payload, timeoutMs = 0) {
+  const ctrl = timeoutMs ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined,
     });
     if (!res.ok) return null;
     return await res.json();
   } catch {
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
-let saveInFlightCount = 0;
+// 저장은 한 번에 하나씩만 보냄. 저장 중에 또 고치면 끝난 뒤 가장 최신 상태 한 번만 보냄
+let saveRunning = false;
+let pendingSave = null;
+let unsavedJob = null; // 끝내 저장 못 한 내용. 1분 동기화 때 서버 데이터로 덮어쓰지 않고 다시 저장을 시도함
+const SAVE_RETRY_DELAYS = [2000, 5000, 10000];
+const SAVE_TIMEOUT_MS = 25000;
 
 function saveEvents(data) {
   const hadData = Object.keys(eventsCache || {}).some((k) => (eventsCache[k] || []).length > 0);
@@ -3782,41 +3792,75 @@ function saveEvents(data) {
   const { username, password } = getStoredCreds();
   if (!password || !username) return;
 
-  attemptSaveToServer(data, username, password, 0);
+  unsavedJob = null;
+  pendingSave = { data, username, password };
+  if (!saveRunning) runSaveQueue();
 }
 
-function attemptSaveToServer(data, username, password, retryCount) {
-  saveInFlightCount++;
-  apiPost({ action: "save", events: eventsObjectToFlat(data), username, password })
-    .then((res) => {
-      if (res && res.error === "refused_empty_overwrite") {
-        alert("서버가 빈 데이터로 전체 덮어쓰기를 거부했습니다. 새로고침 후 다시 시도해주세요.");
-        return;
-      }
-      if (res && res.ok) return;
+async function runSaveQueue() {
+  saveRunning = true;
+  try {
+    while (pendingSave) {
+      const job = pendingSave;
+      pendingSave = null;
+      await saveWithRetry(job);
+    }
+  } finally {
+    saveRunning = false;
+  }
+}
 
-      if (res && res.error === "unauthorized") {
-        clearStoredCreds();
-        isReadOnly = true;
-        updateLockUi();
-        alert("비밀번호가 만료되어 편집 잠금이 해제되었습니다. 다시 로그인해주세요.");
-        return;
-      }
+async function saveWithRetry(job) {
+  const { data, username, password, silent } = job;
+  const payload = { action: "save", events: eventsObjectToFlat(data), username, password };
+  for (let attempt = 0; ; attempt++) {
+    const res = await apiPost(payload, SAVE_TIMEOUT_MS);
+    if (res && res.ok) {
+      unsavedJob = null;
+      return;
+    }
 
-      // 네트워크 오류 등 일시적 실패로 보고 재시도 (로그인 상태는 유지)
-      if (retryCount < 2) {
-        setTimeout(() => attemptSaveToServer(data, username, password, retryCount + 1), 1500);
-      } else {
-        alert("저장 중 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
-      }
-    })
-    .finally(() => {
-      saveInFlightCount--;
-    });
+    if (res && res.error === "refused_empty_overwrite") {
+      pendingSave = null;
+      unsavedJob = null;
+      alert("서버가 빈 데이터로 전체 덮어쓰기를 거부했습니다. 새로고침 후 다시 시도해주세요.");
+      return;
+    }
+    if (res && res.error === "unauthorized") {
+      pendingSave = null;
+      unsavedJob = null;
+      clearStoredCreds();
+      isReadOnly = true;
+      updateLockUi();
+      alert("비밀번호가 만료되어 편집 잠금이 해제되었습니다. 다시 로그인해주세요.");
+      return;
+    }
+    console.warn("[save] 저장 실패, 재시도 예정", attempt + 1, res);
+
+    // 그사이 더 새로 고친 내용이 있으면 옛날 데이터는 버리고 최신 것을 보냄
+    if (pendingSave) return;
+    if (attempt >= SAVE_RETRY_DELAYS.length) break;
+    await new Promise((r) => setTimeout(r, SAVE_RETRY_DELAYS[attempt]));
+    if (pendingSave) return;
+  }
+
+  unsavedJob = { data, username, password, silent: true };
+  if (silent) return; // 자동 재시도는 조용히 (알림은 처음 실패했을 때 한 번만)
+  if (!navigator.onLine) {
+    alert("인터넷 연결이 끊겨 아직 저장하지 못했습니다. 고친 내용은 이 기기에 남아 있고, 1분마다 자동으로 다시 저장을 시도합니다.");
+  } else {
+    alert("서버가 응답하지 않아 아직 저장하지 못했습니다. 고친 내용은 이 기기에 남아 있고, 1분마다 자동으로 다시 저장을 시도합니다.");
+  }
 }
 
 async function syncEventsFromServer() {
-  if (saveInFlightCount > 0) return; // 저장 중일 때는 동기화로 덮어쓰지 않음
+  if (saveRunning || pendingSave) return; // 저장 중일 때는 동기화로 덮어쓰지 않음
+  if (unsavedJob) {
+    // 저장 못 한 내용이 있으면 서버 데이터로 덮어쓰지 않고 다시 저장을 시도
+    pendingSave = unsavedJob;
+    runSaveQueue();
+    return;
+  }
   const flat = await apiGetEvents();
   if (!flat) return;
 
