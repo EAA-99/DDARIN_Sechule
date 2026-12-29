@@ -3752,22 +3752,17 @@ songRouletteSpinBtn.addEventListener("click", () => {
   }, 3000);
 });
 
-async function apiPost(payload, timeoutMs = 0) {
-  const ctrl = timeoutMs ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+async function apiPost(payload) {
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
-      signal: ctrl ? ctrl.signal : undefined,
     });
     if (!res.ok) return null;
     return await res.json();
   } catch {
     return null;
-  } finally {
-    if (timer) clearTimeout(timer);
   }
 }
 
@@ -3776,7 +3771,6 @@ let saveRunning = false;
 let pendingSave = null;
 let unsavedJob = null; // 끝내 저장 못 한 내용. 1분 동기화 때 서버 데이터로 덮어쓰지 않고 다시 저장을 시도함
 const SAVE_RETRY_DELAYS = [2000, 5000, 10000];
-const SAVE_TIMEOUT_MS = 25000;
 
 function saveEvents(data) {
   const hadData = Object.keys(eventsCache || {}).some((k) => (eventsCache[k] || []).length > 0);
@@ -3814,7 +3808,7 @@ async function saveWithRetry(job) {
   const { data, username, password, silent } = job;
   const payload = { action: "save", events: eventsObjectToFlat(data), username, password };
   for (let attempt = 0; ; attempt++) {
-    const res = await apiPost(payload, SAVE_TIMEOUT_MS);
+    const res = await apiPost(payload);
     if (res && res.ok) {
       unsavedJob = null;
       return;
